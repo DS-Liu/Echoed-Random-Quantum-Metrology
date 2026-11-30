@@ -217,7 +217,7 @@ def get_Gc_vs_theta0(dim, N, tau, driving_type, epsilon_index, sample_index):
     
 
 @timing
-def plot_fig3():
+def plot_fig4():
     fig, axs = plt.subplots(1, 3, layout='constrained', figsize=(figwidth_dc, figwidth_dc*.28))
 
     # Control fluctuations
@@ -365,7 +365,7 @@ def plot_fig3():
     ax_inset.set_xticks([0, .002], labels=['$0$', '$0.002$'])
     # ax_inset.set_yticks([1.4, 1.6, 1.8], labels=['$1.4$', '$1.6$', '$1.8$'])
 
-    fig.savefig('figures/fig3.pdf', bbox_inches='tight', transparent=True)
+    fig.savefig('figures/fig4.pdf', bbox_inches='tight', transparent=True)
 
 def plot_figS7():
     fig, axs = plt.subplots(1, 2, layout='constrained', figsize=(figwidth_dc*.67, figwidth_dc*.28))
@@ -436,7 +436,7 @@ if __name__=='__main__':
     parser.add_argument('--driving_type', choices=['SinglePhotonDriving', 'TwoPhotonDriving'])
     parser.add_argument('--kappa_index', type=int)
     parser.add_argument('--sample_index', type=int)
-    parser.add_argument('--plot_fig3', action='store_true')
+    parser.add_argument('--plot_fig4', action='store_true')
     parser.add_argument('--plot_figS7', action='store_true')
     args = parser.parse_args()
     
@@ -449,8 +449,8 @@ if __name__=='__main__':
     if args.get_Gc_vs_theta0:
         get_Gc_vs_theta0(args.dim, args.N, args.tau, args.driving_type, args.epsilon_index, args.sample_index)
 
-    if args.plot_fig3:
-        plot_fig3()
+    if args.plot_fig4:
+        plot_fig4()
     
     if args.plot_figS7:
         plot_figS7()
