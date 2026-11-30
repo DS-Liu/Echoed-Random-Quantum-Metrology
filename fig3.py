@@ -6,6 +6,9 @@ from mpi4py.futures import MPIPoolExecutor
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MultipleLocator
 from tqdm import tqdm
+from matplotlib.gridspec import GridSpec
+from matplotlib.ticker import MultipleLocator
+from matplotlib.ticker import FormatStrFormatter
 
 from utils import timing, figwidth_sc, mpl_rcParams
 plt.rcParams.update(mpl_rcParams)
@@ -119,6 +122,48 @@ def QFI_bound(run=True, plot=True):
         
         fig.savefig('figures/QFI_bound.pdf', bbox_inches='tight')
 
+def phase():
+    '''Numerically test the uniformity of the phase distribution of the probe states.'''
+    psis = np.load('data/ensemble_psis.npy', allow_pickle=True)
+    psis = np.array([psi.full().flatten() for psi in psis])
+    phis = np.angle(psis)
+    phis = np.mod(phis, 2 * np.pi) # transform to [0, 2π)
+
+    fig = plt.figure(figsize=(10, 4), layout='constrained')
+    gs = GridSpec(3, 4, figure=fig)
+
+    # create subplots with shared y-axis
+    axs = np.empty((2, 4), dtype=object)
+    axs[0, 0] = fig.add_subplot(gs[0, 0])
+    for i in range(2):
+        for j in range(4):
+            if i == 0 and j == 0:
+                continue
+            axs[i, j] = fig.add_subplot(gs[i, j], sharey=axs[0, 0])
+    
+    # plot the first 8 subplots (phase distribution histograms)
+    for idx in range(8):
+        i = idx // 4
+        j = idx % 4
+        axs[i, j].hist(phis[:, idx] / np.pi, bins=50, density=True, alpha=0.7)
+        axs[i, j].set_xlabel(rf'$\phi_{idx}/\pi$')
+        axs[i, j].set_xlim(0, 2)
+        axs[i, j].yaxis.set_minor_locator(MultipleLocator(0.1))
+        if j == 0:
+            axs[i, j].set_ylabel('Density')
+        axs[i, j].grid(True, alpha=0.3)
+        axs[i, j].xaxis.set_major_formatter(FormatStrFormatter('%g'))
+
+    # plot the third row, spanning four columns: phase of the first sample as a function of n
+    ax_phase = fig.add_subplot(gs[2, :])
+    ax_phase.scatter(np.arange(len(phis[0])), phis[0] / np.pi, s=4)
+    ax_phase.set_xlabel('$n$')
+    ax_phase.set_ylabel(r'$\phi_n/\pi$')
+    ax_phase.set_xlim(0, 100)
+    ax_phase.set_ylim(0, 2)
+
+    fig.savefig('figures/phase_distribution.pdf', bbox_inches='tight')
 
 if __name__=='__main__':
     QFI_bound(run=True, plot=True)
+    phase()
