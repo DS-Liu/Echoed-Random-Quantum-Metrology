@@ -1,40 +1,34 @@
 # Echoed Random Quantum Metrology
 
-[![arXiv:2601.16026](https://img.shields.io/badge/arXiv-2601.16026-b31b1b.svg)](https://arxiv.org/abs/2601.16026)
+Official simulation and plotting code for the revised manuscript and its supplementary material. An earlier version is available on [arXiv](https://arxiv.org/abs/2601.16026v1).
 
-Official simulation code for *Echoed Random Quantum Metrology*. An earlier version of the manuscript is available on [arXiv](https://arxiv.org/abs/2601.16026).
+## Setup
 
-## Installation
-
-The reference environment uses Python 3.13.2, MPICH 4.1.1, and mpi4py 4.0.3 on x86-64 Linux. Its Conda and pip dependencies are pinned in [environment.yml](environment.yml).
-
-From the repository root, create and activate the environment.
+Run all commands from the repository root. The [Conda environment](environment.yml) pins Python 3.13.2, MPICH 4.1.1, and mpi4py 4.0.3 on x86-64 Linux. The [Python package list](requirements.txt) is also available.
 
 ```bash
 conda env create -f environment.yml
 conda activate metrology
+mkdir -p data figures
 ```
 
-The plotting scripts use LaTeX to render figure labels. Make sure the `latex` executable is on your `PATH`. The Python package versions are also listed in [requirements.txt](requirements.txt).
+Plotting requires `latex` on your `PATH`.
 
-## Reproducing the figures
+## Reproduce a figure
 
-Figure numbers follow the revised manuscript and its supplementary material.
+Submit the job with `sbatch <job.sh>`, then run `python <script.py> <plot option>` once the job finishes. PDFs are saved in `figures/`. The Slurm settings target the USTC supercomputer. On other clusters, adjust the partition, QoS, and task count.
 
-| Scripts | Main-text figure | Supplementary figures |
+| Figure(s) | Slurm job | Python script and plot options |
 | --- | --- | --- |
-| [fig2_statistics.py](fig2_statistics.py) | 2 | S2, S3 |
-| [fig3.py](fig3.py) | 3 | S5 |
-| [control_error.py](control_error.py) | 4a (control-error data) | — |
-| [photon_loss.py](photon_loss.py) | 4 (photon-loss results) | S7 |
-| [figS1.py](figS1.py) | — | S1 |
-| [figS4.py](figS4.py) | — | S4 |
-| [figS6_scan_epsilon__TwoPhotonDriving.py](figS6_scan_epsilon__TwoPhotonDriving.py) | — | S6 |
-
-## Cluster jobs
-
-Use the shell scripts (`*.sh`) to run simulations on the supercomputer at the University of Science and Technology of China (USTC).
+| 2, S2, S3 | [fig2_statistics.sh](fig2_statistics.sh) | [fig2_statistics.py](fig2_statistics.py) `--plot_fig2` `--plot_figS2` `--plot_figS3` |
+| 3, S5 | [fig3.sh](fig3.sh) | [fig3.py](fig3.py) plots both during the job |
+| 4a | [control_error.sh](control_error.sh) | [control_error.py](control_error.py) generates the control-error data |
+| 4b, 4c | [Single-photon driving (4b)](photon_loss_SinglePhotonDriving.sh) · [Two-photon driving (4c)](photon_loss_TwoPhotonDriving.sh) | [photon_loss.py](photon_loss.py) `--plot_fig4` (all three panels) |
+| S1 | [figS1.sh](figS1.sh) | [figS1.py](figS1.py) `--plot_figS1` |
+| S4 | [figS4.sh](figS4.sh) | [figS4.py](figS4.py) `--plot_figS4` |
+| S6 | [Two-photon drive scan](figS6_scan_epsilon__TwoPhotonDriving.sh) | [figS6_scan_epsilon__TwoPhotonDriving.py](figS6_scan_epsilon__TwoPhotonDriving.py) `--plot_figS6` |
+| S7 | [Gc_vs_theta0.sh](Gc_vs_theta0.sh) | [photon_loss.py](photon_loss.py) `--plot_figS7` |
 
 ## License
 
-The code is released under the [MIT License](LICENSE).
+[MIT License](LICENSE).
