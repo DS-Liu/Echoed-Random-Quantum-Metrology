@@ -22,7 +22,6 @@ Path('data/photon_loss').mkdir(parents=True, exist_ok=True)
 Path('figures').mkdir(exist_ok=True)
 #------------------------------------------------------------------------------------------------------------------------------------#
 
-# tau = .1
 n_samples = 1000
 kappa_list = [0, .001, .002, 0.003, .004]
 
