@@ -1,7 +1,7 @@
 from functools import partial
 
 import numpy as np
-from qutip import num, destroy, basis, expect
+from qutip import num, destroy, basis, expect, wigner
 from mpi4py.futures import MPIPoolExecutor
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MultipleLocator
@@ -121,6 +121,55 @@ def QFI_bound(run=True, plot=True):
 
         fig.savefig('figures/fig3.pdf', bbox_inches='tight')
 
+def ensemble(run=True, plot=False):
+    # numerically test that the photon number distribution of the ensemble average follows a thermal distribution
+    chi = 1
+    tau = 0.01
+    N = 1600
+    dim = 100
+    epsilon = 10
+    n_samples = 1000
+    
+    if run:
+        rng = np.random.default_rng(2026)
+        u1_seq = rng.uniform(-epsilon, epsilon, size=(n_samples, N))
+        u2_seq = rng.uniform(-epsilon, epsilon, size=(n_samples, N))
+
+        with MPIPoolExecutor() as executor:
+            results = executor.map(partial(quantum_evolve, chi, tau, N, dim), u1_seq, u2_seq)
+            psis = np.array([result.psi for result in results], dtype=object)
+            np.save('data/ensemble_psis.npy', psis)
+
+    if plot:
+        psis = np.load('data/ensemble_psis.npy', allow_pickle=True)
+        rho = sum([psi*psi.dag() for psi in psis]) / len(psis)
+        
+        x = np.linspace(-10, 10, 300)
+        W = wigner(rho, x, x)        
+
+        ps = [np.abs(psi.full().flatten())**2 for psi in psis]
+        p_ensemble = np.mean(ps, axis=0)
+        nbar = np.sum(np.arange(dim) * p_ensemble)
+        n2_bar = np.sum(np.arange(dim)**2 * p_ensemble)
+        n_var = n2_bar - nbar**2
+        print(f'Ensemble nbar: {nbar:.2f}, Variance: {n_var:.2f}')
+        p_thermal = (1/(1+nbar)) * (nbar/(1+nbar))**np.arange(dim)
+
+        fig, axs = plt.subplots(1, 2, figsize=(10, 4), layout='constrained')
+        axs[0].plot(np.arange(dim), p_thermal, color='k', lw=1.5, label='Thermal Distribution')
+        axs[0].scatter(np.arange(dim), p_ensemble, s=2, color='r', label='Ensemble Distribution', zorder=10)
+        axs[0].set_xlim(0, 100)
+        axs[0].set_xlabel('$n$')
+        axs[0].set_ylabel('$P(n)$')
+        axs[0].legend()
+        axs[0].grid(True, alpha=0.3)
+
+        axs[1].contourf(x, x, W, levels=100, cmap='bwr', vmin=-np.max(np.abs(W)), vmax=np.max(np.abs(W)))
+        axs[1].set_xlabel('$x$')
+        axs[1].set_ylabel('$p$')
+        axs[1].set_aspect('equal')
+        fig.savefig('figures/ensemble_distribution.pdf', bbox_inches='tight')
+
 def phase():
     '''Numerically test the uniformity of the phase distribution of the probe states.'''
     psis = np.load('data/ensemble_psis.npy', allow_pickle=True)
@@ -164,5 +213,6 @@ def phase():
     fig.savefig('figures/figS5.pdf', bbox_inches='tight')
 
 if __name__=='__main__':
-    QFI_bound(run=False, plot=True)
+    QFI_bound(run=True, plot=True)
+    ensemble(run=True, plot=False)
     phase()
