@@ -6,11 +6,16 @@ Official simulation code for *Echoed Random Quantum Metrology*. An earlier versi
 
 ## Installation
 
-The Python package versions used for the simulations are listed in [requirements.txt](requirements.txt). Activate your Python environment and run the following command from the repository root.
+The reference environment uses Python 3.13.2, MPICH 4.1.1, and mpi4py 4.0.3 on x86-64 Linux. Its Conda and pip dependencies are pinned in [environment.yml](environment.yml).
+
+From the repository root, create and activate the environment.
 
 ```bash
-python -m pip install -r requirements.txt
+conda env create -f environment.yml
+conda activate metrology
 ```
+
+The plotting scripts use LaTeX to render figure labels. Make sure the `latex` executable is on your `PATH`. The Python package versions are also listed in [requirements.txt](requirements.txt).
 
 ## Reproducing the figures
 
