@@ -112,15 +112,14 @@ def QFI_bound(run=True, plot=True):
         axs[1].fill_between(N, Iq_ubounds, Iq_lbounds, color='g', alpha=0.6, edgecolor='none')
 
         axs[1].errorbar(data['N'], E_Iqs_mean, E_Iqs_std, fmt='gs', ms=2)
-        axs[1].set_yscale('log')
         axs[1].grid(True, alpha=0.3)
         axs[1].set_xlim(590, 1610)
         axs[1].xaxis.set_minor_locator(MultipleLocator(100))
         axs[1].set_xlabel(r'$N$')
         axs[1].set_ylabel(r'$\mathbb{E}[I_\mathrm{q}]$')
         axs[1].text(-.28, 0.9, 'b', transform=axs[1].transAxes, ha='center', fontweight='bold')
-        
-        fig.savefig('figures/QFI_bound.pdf', bbox_inches='tight')
+
+        fig.savefig('figures/fig3.pdf', bbox_inches='tight')
 
 def phase():
     '''Numerically test the uniformity of the phase distribution of the probe states.'''
@@ -162,8 +161,8 @@ def phase():
     ax_phase.set_xlim(0, 100)
     ax_phase.set_ylim(0, 2)
 
-    fig.savefig('figures/phase_distribution.pdf', bbox_inches='tight')
+    fig.savefig('figures/figS5.pdf', bbox_inches='tight')
 
 if __name__=='__main__':
-    QFI_bound(run=True, plot=True)
+    QFI_bound(run=False, plot=True)
     phase()
